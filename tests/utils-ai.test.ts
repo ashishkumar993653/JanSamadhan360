@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  formatDate,
+  formatDateTime,
   formatINR,
   getDistanceMeters,
   getDaysOverdue,
@@ -25,15 +27,21 @@ test("getDistanceMeters computes accurate Haversine distance", () => {
   assert.ok(dist > 1050 && dist < 1150, `Expected ~1111m, got ${dist}`);
 });
 
-test("SLA deadline helpers detect overdue vs upcoming deadlines", () => {
+test("SLA deadline helpers and date formatters handle all severity bands", () => {
   const twoDaysAgo = new Date(Date.now() - 2 * 86400000);
+  const twentyDaysAgo = new Date(Date.now() - 20 * 86400000);
+  const fortyDaysAgo = new Date(Date.now() - 40 * 86400000);
   const fiveDaysAhead = new Date(Date.now() + 5 * 86400000);
 
   assert.ok(getDaysOverdue(twoDaysAgo) >= 2);
   assert.ok(getDaysRemaining(fiveDaysAhead) >= 5);
   assert.equal(slaBadgeColor(twoDaysAgo, true), "bg-green-600 text-white");
   assert.equal(slaBadgeColor(twoDaysAgo, false), "bg-orange-500 text-white");
+  assert.equal(slaBadgeColor(twentyDaysAgo, false), "bg-red-600 text-white");
+  assert.equal(slaBadgeColor(fortyDaysAgo, false), "bg-red-900 text-white animate-pulse");
   assert.equal(slaBadgeColor(fiveDaysAhead, false), "bg-green-700 text-white");
+  assert.ok(formatDate(twoDaysAgo).length > 4);
+  assert.ok(formatDateTime(twoDaysAgo).length > 8);
 });
 
 test("DEPT_LABELS and ROLE_CONFIG expose expected civic categories and roles", () => {

@@ -29,6 +29,7 @@ export default function RegisterPage() {
   const [role, setRole] = useState("CITIZEN");
   const [ward, setWard] = useState("Ward 42 - Sigra");
   const [department, setDepartment] = useState("PWD_ROADS");
+  const [approvalCode, setApprovalCode] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
@@ -51,6 +52,7 @@ export default function RegisterPage() {
           role,
           ward: role === "CITIZEN" ? ward : undefined,
           department: role !== "CITIZEN" ? department : undefined,
+          approvalCode: role !== "CITIZEN" ? approvalCode : undefined,
           password,
         }),
       });
@@ -128,8 +130,9 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1">Email Address</label>
+              <label htmlFor="register-email" className="block text-xs font-semibold text-gray-300 mb-1">Email Address</label>
               <input
+                id="register-email"
                 required
                 type="email"
                 value={email}
@@ -140,8 +143,9 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1">Portal Role</label>
+              <label htmlFor="register-role" className="block text-xs font-semibold text-gray-300 mb-1">Portal Role</label>
               <select
+                id="register-role"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 className="w-full bg-gray-950/80 border border-gray-700 focus:border-orange-500 rounded-lg px-3 py-2 text-sm text-white outline-none"
@@ -156,10 +160,11 @@ export default function RegisterPage() {
 
             {role === "CITIZEN" ? (
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">
-                  Ward / Locality <span className="text-gray-500">(Optional)</span>
+                <label htmlFor="register-ward" className="block text-xs font-semibold text-gray-300 mb-1">
+                  Ward / Locality <span className="text-gray-400">(Optional)</span>
                 </label>
                 <input
+                  id="register-ward"
                   value={ward}
                   onChange={(e) => setWard(e.target.value)}
                   placeholder="e.g., Ward 42 - Sigra, Varanasi"
@@ -167,21 +172,38 @@ export default function RegisterPage() {
                 />
               </div>
             ) : (
-              <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">
-                  Department / Jurisdiction
-                </label>
-                <select
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full bg-gray-950/80 border border-gray-700 focus:border-orange-500 rounded-lg px-3 py-2 text-sm text-white outline-none"
-                >
-                  {DEPT_OPTIONS.map((d) => (
-                    <option key={d} value={d}>
-                      {d.replace(/_/g, " ")}
-                    </option>
-                  ))}
-                </select>
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="register-department" className="block text-xs font-semibold text-gray-300 mb-1">
+                    Department / Jurisdiction
+                  </label>
+                  <select
+                    id="register-department"
+                    value={department}
+                    onChange={(e) => setDepartment(e.target.value)}
+                    className="w-full bg-gray-950/80 border border-gray-700 focus:border-orange-500 rounded-lg px-3 py-2 text-sm text-white outline-none"
+                  >
+                    {DEPT_OPTIONS.map((d) => (
+                      <option key={d} value={d}>
+                        {d.replace(/_/g, " ")}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="register-approval" className="block text-xs font-semibold text-orange-300 mb-1">
+                    Administrative Approval Key (Required for Privileged Roles)
+                  </label>
+                  <input
+                    id="register-approval"
+                    required
+                    type="password"
+                    value={approvalCode}
+                    onChange={(e) => setApprovalCode(e.target.value)}
+                    placeholder="Enter admin approval key"
+                    className="w-full bg-gray-950/80 border border-orange-700/70 focus:border-orange-500 rounded-lg px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
               </div>
             )}
 

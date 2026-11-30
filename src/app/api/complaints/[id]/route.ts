@@ -238,7 +238,7 @@ export async function PATCH(
       }
     }
 
-    const newHash = buildAuditHash(prevHash, now, action, performedBy);
+    const newHash = buildAuditHash(prevHash, now, action, performedBy, notes);
     updateData.timelineHash = newHash;
 
     const updated = await prisma.complaint.update({

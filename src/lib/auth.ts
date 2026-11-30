@@ -27,13 +27,7 @@ export const ACCOUNT_ROLES = [
 
 export type AccountRole = (typeof ACCOUNT_ROLES)[number];
 
-export const PUBLIC_SIGNUP_ROLES = [
-  "CITIZEN",
-  "OFFICER",
-  "CONTRACTOR",
-  "CM_COMMAND",
-  "JUDICIAL",
-] as const;
+export const PUBLIC_SIGNUP_ROLES = ["CITIZEN"] as const;
 
 export type PublicSignupRole = (typeof PUBLIC_SIGNUP_ROLES)[number];
 

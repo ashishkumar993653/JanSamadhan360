@@ -81,15 +81,20 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="bg-red-950/80 border border-red-700 text-red-200 px-3.5 py-2.5 rounded-xl text-xs font-semibold">
+            <div
+              role="alert"
+              aria-live="polite"
+              className="bg-red-950/80 border border-red-700 text-red-200 px-3.5 py-2.5 rounded-xl text-xs font-semibold"
+            >
               ⚠️ {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1">Email Address</label>
+              <label htmlFor="login-email" className="block text-xs font-semibold text-gray-300 mb-1">Email Address</label>
               <input
+                id="login-email"
                 required
                 type="email"
                 value={email}
@@ -100,9 +105,10 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-300 mb-1">Password</label>
+              <label htmlFor="login-password" className="block text-xs font-semibold text-gray-300 mb-1">Password</label>
               <div className="relative">
                 <input
+                  id="login-password"
                   required
                   type={showPassword ? "text" : "password"}
                   value={password}

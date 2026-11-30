@@ -19,6 +19,12 @@ export async function GET(req: Request) {
     const status = sanitizeText(searchParams.get("status"), 64) || undefined;
     const district = sanitizeText(searchParams.get("district"), 100) || undefined;
     const full = searchParams.get("full") === "true";
+    const rawLimit = Number(searchParams.get("limit"));
+    const rawOffset = Number(searchParams.get("offset"));
+    const take =
+      Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.floor(rawLimit), 200) : undefined;
+    const skip =
+      Number.isFinite(rawOffset) && rawOffset >= 0 ? Math.floor(rawOffset) : undefined;
 
     const complaints = await prisma.complaint.findMany({
       where: {
@@ -32,6 +38,8 @@ export async function GET(req: Request) {
         events: full ? { orderBy: { timestamp: "asc" } } : false,
       },
       orderBy: { createdAt: "desc" },
+      ...(take !== undefined ? { take } : {}),
+      ...(skip !== undefined ? { skip } : {}),
     });
 
     return NextResponse.json(
@@ -240,12 +248,14 @@ export async function POST(req: Request) {
         textBlob.includes("re-laying") ||
         textBlob.includes("fresh tender"));
 
-    // 4. Create cryptographic SHA-256 chain
+    // 4. Create cryptographic SHA-256 chain (including notes so full block integrity verifies)
     const h0 = sha256(`genesis-${grievanceId}`);
     const t1 = now;
-    const h1 = buildAuditHash(h0, t1, "CITIZEN_REPORTED", "Citizen (Live Camera + GPS Verified)");
+    const note1 = `Grievance ${grievanceId} captured via in-app live camera only. Watermark: ${beforeWatermark}`;
+    const h1 = buildAuditHash(h0, t1, "CITIZEN_REPORTED", "Citizen (Live Camera + GPS Verified)", note1);
     const t2 = new Date(now.getTime() + 1000);
-    const h2 = buildAuditHash(h1, t2, "GEMINI_AI_TRIAGED", "Gemini 2.5 Flash AI");
+    const note2 = `Auto-classified as ${category} (${severity}). Assigned to ${matchedOfficer?.name ?? "District Cell"}.`;
+    const h2 = buildAuditHash(h1, t2, "GEMINI_AI_TRIAGED", "Gemini 2.5 Flash AI", note2);
 
     let finalHash = h2;
     const auditEntries = [
@@ -253,7 +263,7 @@ export async function POST(req: Request) {
         timestamp: t1,
         action: "CITIZEN_REPORTED",
         performedBy: "Citizen (Live Camera + GPS Verified)",
-        notes: `Grievance ${grievanceId} captured via in-app live camera only. Watermark: ${beforeWatermark}`,
+        notes: note1,
         previousHash: h0,
         currentHash: h1,
       },
@@ -261,7 +271,7 @@ export async function POST(req: Request) {
         timestamp: t2,
         action: "GEMINI_AI_TRIAGED",
         performedBy: "Gemini 2.5 Flash AI",
-        notes: `Auto-classified as ${category} (${severity}). Assigned to ${matchedOfficer?.name ?? "District Cell"}.`,
+        notes: note2,
         previousHash: h1,
         currentHash: h2,
       },
@@ -269,13 +279,14 @@ export async function POST(req: Request) {
 
     if (matchedTender) {
       const t3 = new Date(now.getTime() + 2000);
-      const h3 = buildAuditHash(h2, t3, "DLP_WARRANTY_MATCHED", "JanSamadhan GIS DLP Engine");
+      const note3 = `Geo-matched within ${Math.round(matchedTender.radiusMeters)}m of active DLP Tender ${matchedTender.tenderId}. Mandatory ₹0 Free-Repair liability triggered on ${matchedTender.contractor.companyName}.`;
+      const h3 = buildAuditHash(h2, t3, "DLP_WARRANTY_MATCHED", "JanSamadhan GIS DLP Engine", note3);
       finalHash = h3;
       auditEntries.push({
         timestamp: t3,
         action: "DLP_WARRANTY_MATCHED",
         performedBy: "JanSamadhan GIS DLP Engine",
-        notes: `Geo-matched within ${Math.round(matchedTender.radiusMeters)}m of active DLP Tender ${matchedTender.tenderId}. Mandatory ₹0 Free-Repair liability triggered on ${matchedTender.contractor.companyName}.`,
+        notes: note3,
         previousHash: h2,
         currentHash: h3,
       });

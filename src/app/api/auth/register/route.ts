@@ -2,7 +2,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
+  ACCOUNT_ROLES,
+  AccountRole,
   createSignedSessionToken,
+  getSessionFromRequest,
   hashPassword,
   PUBLIC_SIGNUP_ROLES,
   PublicSignupRole,
@@ -43,10 +46,40 @@ export async function POST(req: Request) {
       );
     }
 
-    // Never allow public self-registration as DEVELOPER
-    const role: PublicSignupRole = PUBLIC_SIGNUP_ROLES.includes(rawRole as PublicSignupRole)
-      ? (rawRole as PublicSignupRole)
-      : "CITIZEN";
+    // Enforce strict privilege-escalation protection:
+    // Public self-registration is restricted to CITIZEN unless approved by an admin session or valid PRIVILEGED_SIGNUP_KEY.
+    let role: AccountRole = "CITIZEN";
+    if (rawRole && !PUBLIC_SIGNUP_ROLES.includes(rawRole as PublicSignupRole)) {
+      const callerSession = getSessionFromRequest(req);
+      const approvalCode =
+        typeof body.approvalCode === "string" ? body.approvalCode.trim() : "";
+      const configuredKey = process.env.PRIVILEGED_SIGNUP_KEY?.trim();
+      const hasAdminSession =
+        callerSession &&
+        (callerSession.role === "DEVELOPER" || callerSession.role === "CM_COMMAND");
+      const hasValidKey = Boolean(
+        configuredKey && approvalCode && approvalCode === configuredKey
+      );
+
+      if (!ACCOUNT_ROLES.includes(rawRole as AccountRole) || rawRole === "DEVELOPER") {
+        return NextResponse.json(
+          { error: "Selected role cannot be registered through this endpoint." },
+          { status: 403 }
+        );
+      }
+
+      if (!hasAdminSession && !hasValidKey) {
+        return NextResponse.json(
+          {
+            error:
+              "Privileged roles require verified administrative approval. Public self-registration is restricted to Citizen accounts.",
+          },
+          { status: 403 }
+        );
+      }
+
+      role = rawRole as AccountRole;
+    }
 
     const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
     if (existing) {

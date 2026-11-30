@@ -10,6 +10,7 @@ export interface GeminiAnalysis {
 }
 
 const FLASH_MODEL_CANDIDATES = [
+  "gemini-3.8-flash",
   "gemini-3-flash-preview",
   "gemini-2.5-flash",
   "gemini-2.5-flash-lite",
@@ -235,9 +236,10 @@ Severity guide:
           "x-goog-api-key": apiKey,
         },
         body: payload,
+        signal: AbortSignal.timeout(10_000),
       });
 
-      if (response.status === 404) {
+      if (response.status === 404 || response.status === 503 || response.status === 429) {
         if (
           cachedWorkingTarget?.backend === target.backend &&
           cachedWorkingTarget?.modelName === target.modelName
@@ -261,6 +263,7 @@ Severity guide:
                 "x-goog-api-key": apiKey,
               },
               body: payload,
+              signal: AbortSignal.timeout(10_000),
             }
           );
           if (secRes.ok) {
