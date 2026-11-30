@@ -58,13 +58,45 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 export function getClientIp(req: Request): string {
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    const hops = forwarded
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (hops.length > 0) return hops[hops.length - 1];
   }
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  return realIp || "127.0.0.1";
+  return "127.0.0.1";
+}
+
+/**
+ * Rejects cross-origin browser requests on state-changing routes when Origin mismatches Host.
+ */
+export function enforceSameOrigin(req: Request): NextResponse | null {
+  const originHeader = req.headers.get("origin")?.trim();
+  if (!originHeader) return null;
+
+  try {
+    const originUrl = new URL(originHeader);
+    const hostHeader =
+      req.headers.get("x-forwarded-host")?.trim() ||
+      req.headers.get("host")?.trim() ||
+      new URL(req.url).host;
+
+    if (originUrl.host.toLowerCase() !== hostHeader.toLowerCase()) {
+      return NextResponse.json(
+        { error: "Cross-origin request rejected." },
+        { status: 403 }
+      );
+    }
+    return null;
+  } catch {
+    return NextResponse.json({ error: "Invalid Origin header." }, { status: 403 });
+  }
 }
 
 /**
@@ -223,6 +255,36 @@ export function validateImageUpload(
   }
   if (decodedBytes > MAX_PAYLOAD_BYTES) {
     return { ok: false, error: "Image exceeds 5MB maximum allowed size.", status: 413 };
+  }
+
+  // Verify binary magic bytes match declared MIME type to block spoofed uploads
+  const buf = Buffer.from(base64Body.slice(0, 32), "base64");
+  const isPng =
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a;
+  const isJpeg = buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  const isWebp =
+    buf.length >= 12 &&
+    buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buf.subarray(8, 12).toString("ascii") === "WEBP";
+
+  if (
+    (mimeType === "image/png" && !isPng) ||
+    (mimeType === "image/jpeg" && !isJpeg) ||
+    (mimeType === "image/webp" && !isWebp)
+  ) {
+    return {
+      ok: false,
+      error: "Image file signature does not match its declared MIME type.",
+      status: 400,
+    };
   }
 
   const normalizedDataUrl = `data:${mimeType};base64,${base64Body}`;

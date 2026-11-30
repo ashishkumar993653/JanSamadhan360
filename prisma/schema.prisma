@@ -53,6 +53,9 @@ model Tender {
   radiusMeters    Float       @default(500)
   status          String      @default("ACTIVE")
   complaints      Complaint[]
+
+  @@index([contractorId])
+  @@index([department])
 }
 
 model Complaint {
@@ -87,6 +90,13 @@ model Complaint {
   contractorId     String?
   contractor       Contractor? @relation(fields: [contractorId], references: [id])
   events           ComplaintAuditLog[]
+
+  @@index([status])
+  @@index([category])
+  @@index([district])
+  @@index([createdAt])
+  @@index([officerId])
+  @@index([tenderId])
 }
 
 model ComplaintAuditLog {
@@ -99,6 +109,8 @@ model ComplaintAuditLog {
   notes        String?
   previousHash String    @default("")
   currentHash  String
+
+  @@index([complaintId])
 }
 
 /// Supported roles: CITIZEN | OFFICER | CONTRACTOR | CM_COMMAND | JUDICIAL | DEVELOPER
@@ -112,4 +124,6 @@ model User {
   department   String?
   ward         String?
   createdAt    DateTime @default(now())
+
+  @@index([role])
 }

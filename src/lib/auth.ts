@@ -60,9 +60,27 @@ const globalForAuth = globalThis as unknown as {
   __js360SessionSecret?: string;
 };
 
+const PLACEHOLDER_SECRET_PATTERNS = [
+  "replace_with",
+  "changeme",
+  "placeholder",
+  "your_secret",
+  "example_secret",
+];
+
 function getSessionSecret(): string {
-  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16) {
-    return process.env.SESSION_SECRET.trim();
+  const configured = process.env.SESSION_SECRET?.trim();
+  if (configured !== undefined) {
+    const lower = configured.toLowerCase();
+    if (
+      configured.length < 16 ||
+      PLACEHOLDER_SECRET_PATTERNS.some((pattern) => lower.includes(pattern))
+    ) {
+      throw new Error(
+        "Insecure SESSION_SECRET configured. Provide a random secret of at least 16 characters."
+      );
+    }
+    return configured;
   }
   if (!globalForAuth.__js360SessionSecret) {
     globalForAuth.__js360SessionSecret = crypto

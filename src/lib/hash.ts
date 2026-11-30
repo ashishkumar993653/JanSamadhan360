@@ -9,15 +9,17 @@ export function buildAuditHash(
   previousHash: string,
   timestamp: Date,
   action: string,
-  performedBy: string
+  performedBy: string,
+  notes: string = ""
 ): string {
-  return sha256(`${previousHash}${timestamp.toISOString()}${action}${performedBy}`);
+  return sha256(`${previousHash}${timestamp.toISOString()}${action}${performedBy}${notes}`);
 }
 
 export interface VerifiableAuditBlock {
   timestamp: Date | string;
   action: string;
   performedBy: string;
+  notes?: string | null;
   previousHash: string;
   currentHash: string;
 }
@@ -35,13 +37,23 @@ export interface ChainVerificationResult {
  */
 export function verifyAuditChain(
   events: VerifiableAuditBlock[],
-  expectedTimelineHash?: string | null
+  expectedTimelineHash?: string | null,
+  expectedGenesisHash?: string | null
 ): ChainVerificationResult {
   if (!events || events.length === 0) {
     return {
       verified: false,
       checkedBlocks: 0,
       reason: "No audit trail blocks found.",
+    };
+  }
+
+  if (expectedGenesisHash && events[0].previousHash !== expectedGenesisHash) {
+    return {
+      verified: false,
+      checkedBlocks: 0,
+      brokenAtIndex: 0,
+      reason: "Genesis block previousHash does not match expected root.",
     };
   }
 
@@ -57,7 +69,13 @@ export function verifyAuditChain(
     }
 
     const ts = ev.timestamp instanceof Date ? ev.timestamp : new Date(ev.timestamp);
-    const recomputed = buildAuditHash(ev.previousHash, ts, ev.action, ev.performedBy);
+    const recomputed = buildAuditHash(
+      ev.previousHash,
+      ts,
+      ev.action,
+      ev.performedBy,
+      ev.notes ?? ""
+    );
     if (recomputed !== ev.currentHash) {
       return {
         verified: false,

@@ -30,7 +30,12 @@ export async function GET() {
         status: t.status,
         latitude: t.latitude,
         longitude: t.longitude,
-      }))
+      })),
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30",
+        },
+      }
     );
   } catch (error) {
     console.error("GET /api/tenders error:", error);

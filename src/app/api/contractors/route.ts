@@ -8,13 +8,31 @@ export async function GET() {
       include: {
         tenders: true,
         complaints: {
-          include: { tender: true, officer: true },
+          select: {
+            id: true,
+            grievanceId: true,
+            title: true,
+            category: true,
+            severity: true,
+            status: true,
+            district: true,
+            createdAt: true,
+            slaDeadline: true,
+            resolvedAt: true,
+            isDoubleBilling: true,
+            tender: { select: { tenderId: true, workName: true } },
+            officer: { select: { name: true, designation: true } },
+          },
           orderBy: { createdAt: "desc" },
         },
       },
       orderBy: { performanceScore: "asc" },
     });
-    return NextResponse.json(contractors);
+    return NextResponse.json(contractors, {
+      headers: {
+        "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30",
+      },
+    });
   } catch (error) {
     console.error("GET /api/contractors error:", error);
     return NextResponse.json({ error: "Failed to fetch contractors." }, { status: 500 });

@@ -443,7 +443,9 @@ async function main() {
   ) => {
     let prev = h0;
     const rows = entries.map((e) => {
-      const currentHash = sha256(`${prev}${e.timestamp.toISOString()}${e.action}${e.performedBy}`);
+      const currentHash = sha256(
+        `${prev}${e.timestamp.toISOString()}${e.action}${e.performedBy}${e.notes ?? ""}`
+      );
       const row = {
         complaintId,
         action: e.action,

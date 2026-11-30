@@ -113,7 +113,10 @@ export default function DemoQuickSwitch() {
         className="h-1 w-full"
         style={{ background: "linear-gradient(to right, #FF9933 33%, #fff 33% 66%, #138808 66%)" }}
       />
-      <div className="flex flex-wrap items-center gap-1.5 px-3 py-2">
+      <nav
+        aria-label="Primary portal navigation"
+        className="flex flex-wrap items-center gap-1.5 px-3 py-2"
+      >
         {/* Branding */}
         <Link href="/public" className="flex items-center gap-2 mr-2">
           <span className="text-lg">🇮🇳</span>
@@ -147,6 +150,8 @@ export default function DemoQuickSwitch() {
                 }
               `}
               title={`Switch to ${cfg.label} portal`}
+              aria-current={isActive ? "page" : undefined}
+              aria-label={`Switch to ${cfg.label} portal`}
             >
               <span>{cfg.emoji}</span>
               <span className="hidden sm:inline">{cfg.label}</span>
@@ -223,7 +228,7 @@ export default function DemoQuickSwitch() {
             <span>LIVE</span>
           </div>
         </div>
-      </div>
+      </nav>
     </div>
   );
 }

@@ -8,7 +8,11 @@ export async function GET() {
       include: { _count: { select: { complaints: true } } },
       orderBy: { resolutionScore: "desc" },
     });
-    return NextResponse.json(officers);
+    return NextResponse.json(officers, {
+      headers: {
+        "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30",
+      },
+    });
   } catch (error) {
     console.error("GET /api/officers error:", error);
     return NextResponse.json({ error: "Failed to fetch officers." }, { status: 500 });

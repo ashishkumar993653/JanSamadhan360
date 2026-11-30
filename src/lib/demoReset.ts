@@ -365,7 +365,13 @@ export async function resetDemoDatabase() {
   ) => {
     let prev = h0;
     const rows = entries.map((e) => {
-      const currentHash = buildAuditHash(prev, e.timestamp, e.action, e.performedBy);
+      const currentHash = buildAuditHash(
+        prev,
+        e.timestamp,
+        e.action,
+        e.performedBy,
+        e.notes ?? ""
+      );
       const row = {
         complaintId,
         action: e.action,
