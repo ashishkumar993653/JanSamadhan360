@@ -1,0 +1,114 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Officer {
+  id              String      @id @default(uuid())
+  name            String
+  designation     String
+  district        String
+  department      String
+  mobile          String
+  email           String
+  resolutionScore Float
+  avgSlaDays      Float
+  activeCases     Int         @default(0)
+  totalResolved   Int         @default(0)
+  complaints      Complaint[]
+}
+
+model Contractor {
+  id               String      @id @default(uuid())
+  companyName      String
+  registrationNo   String      @unique
+  ownerName        String
+  contactPhone     String
+  performanceScore Float
+  isBlacklisted    Boolean     @default(false)
+  blacklistReason  String?
+  tenders          Tender[]
+  complaints       Complaint[]
+}
+
+model Tender {
+  id              String      @id @default(uuid())
+  tenderId        String      @unique
+  workName        String
+  department      String
+  allocatedBudget Float
+  contractorId    String
+  contractor      Contractor  @relation(fields: [contractorId], references: [id])
+  startDate       DateTime
+  completionDate  DateTime
+  dlpYears        Int         @default(3)
+  dlpExpiryDate   DateTime
+  latitude        Float
+  longitude       Float
+  radiusMeters    Float       @default(500)
+  status          String      @default("ACTIVE")
+  complaints      Complaint[]
+}
+
+model Complaint {
+  id               String    @id @default(uuid())
+  grievanceId      String    @unique
+  title            String
+  description      String
+  category         String
+  severity         String
+  status           String    @default("SUBMITTED")
+  latitude         Float
+  longitude        Float
+  address          String
+  wardNo           String?
+  district         String
+  beforePhotoUrl   String    @default("/uploads/placeholder.jpg")
+  beforeWatermark  String
+  afterPhotoUrl    String?
+  afterWatermark   String?
+  voiceTranscript  String?
+  createdAt        DateTime  @default(now())
+  slaDeadline      DateTime
+  resolvedAt       DateTime?
+  rejectionReason  String?
+  upvotesCount     Int       @default(0)
+  isDoubleBilling  Boolean   @default(false)
+  timelineHash     String    @default("")
+  officerId        String?
+  officer          Officer?  @relation(fields: [officerId], references: [id])
+  tenderId         String?
+  tender           Tender?   @relation(fields: [tenderId], references: [id])
+  contractorId     String?
+  contractor       Contractor? @relation(fields: [contractorId], references: [id])
+  events           ComplaintAuditLog[]
+}
+
+model ComplaintAuditLog {
+  id           String    @id @default(uuid())
+  complaintId  String
+  complaint    Complaint @relation(fields: [complaintId], references: [id])
+  timestamp    DateTime  @default(now())
+  action       String
+  performedBy  String
+  notes        String?
+  previousHash String    @default("")
+  currentHash  String
+}
+
+/// Supported roles: CITIZEN | OFFICER | CONTRACTOR | CM_COMMAND | JUDICIAL | DEVELOPER
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         String   @default("CITIZEN")
+  department   String?
+  ward         String?
+  createdAt    DateTime @default(now())
+}

@@ -1,0 +1,58 @@
+# ==============================================================================
+# JanSamadhan 360 — Installation & Deployment Requirements
+# ==============================================================================
+
+# 1. SYSTEM PREREQUISITES
+Node.js >= 20.x LTS -> https://nodejs.org
+npm >= 10.x
+PostgreSQL database (Neon / Supabase / Vercel Postgres / local PostgreSQL)
+
+# 2. RUNTIME NPM DEPENDENCIES (defined in package.json)
+next==15.1.0
+react@^19.0.0
+react-dom@^19.0.0
+@prisma/client@^6.0.0
+leaflet@^1.9.4
+leaflet.heat@^0.2.0
+react-leaflet@^5.0.0
+jspdf@^2.5.2
+jspdf-autotable@^3.8.4
+lucide-react@^0.469.0
+@google/generative-ai@^0.21.0
+
+# 3. DEV / BUILD DEPENDENCIES (defined in package.json)
+prisma@^6.0.0
+tailwindcss@^3.4.1
+postcss@^8
+typescript@^5
+tsx@^4.19.2
+eslint@^9.0.0
+eslint-config-next==15.1.0
+@types/node@^22.0.0
+@types/react@^19.0.0
+@types/react-dom@^19.0.0
+@types/leaflet@^1.9.14
+
+# 4. ENVIRONMENT VARIABLES (.env / .env.local / Vercel Env Vars)
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/jansamadhan360?sslmode=require
+GEMINI_API_KEY=your_gemini_api_key_here
+SESSION_SECRET=replace_with_32_plus_char_random_secret_for_production
+DEV_ADMIN_EMAIL=dev@jansamadhan.in
+DEV_ADMIN_PASSWORD=replace_with_strong_developer_password
+
+# 5. LOCAL SETUP & VERCEL DEPLOY COMMANDS
+# Local:
+#   npm install
+#   npm run setup
+#   npm run dev
+#
+# Vercel (configured automatically via vercel.json + scripts/vercel-build.mjs):
+#   Install Command: npm install --legacy-peer-deps
+#   Build Command:   npm run vercel-build
+
+# 6. SEEDED DEMO LOGIN CREDENTIALS (Password for demo roles: Demo@1234)
+# Citizen:     citizen@jansamadhan.in
+# Officer/IAS: officer@jansamadhan.in
+# Contractor:  contractor@jansamadhan.in
+# CM Command:  cm@jansamadhan.in
+# Judicial:    judicial@jansamadhan.in

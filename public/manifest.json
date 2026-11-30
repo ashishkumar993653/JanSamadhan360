@@ -1,0 +1,13 @@
+{
+  "name": "JanSamadhan 360",
+  "short_name": "JS360",
+  "description": "India's All-in-One Civic Problem Solution",
+  "start_url": "/public",
+  "display": "standalone",
+  "background_color": "#030712",
+  "theme_color": "#FF9933",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

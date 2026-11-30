@@ -1,0 +1,37 @@
+/* Leaflet CSS must be imported first for valid CSS @import ordering */
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --saffron: #FF9933;
+  --india-green: #138808;
+  --navy: #000080;
+}
+
+html, body { scroll-behavior: smooth; }
+
+/* India flag tricolor top bar */
+.tricolor-bar {
+  background: linear-gradient(to bottom, #FF9933 33%, #fff 33% 66%, #138808 66%);
+  height: 4px;
+}
+
+/* Custom Leaflet marker styles */
+.complaint-marker-critical { filter: hue-rotate(0deg) saturate(3); }
+.complaint-marker-high     { filter: hue-rotate(30deg) saturate(2); }
+.complaint-marker-medium   { filter: hue-rotate(60deg); }
+
+/* SLA pulse for overdue */
+@keyframes sla-critical {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(185,28,28,0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(185,28,28,0); }
+}
+.sla-critical-pulse { animation: sla-critical 1.5s infinite; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #1e293b; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
