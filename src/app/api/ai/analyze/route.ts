@@ -9,6 +9,8 @@ import {
   validateImageUpload,
 } from "@/lib/security";
 
+export const maxDuration = 30;
+
 export async function POST(req: Request) {
   const limited = enforceRateLimit(req, "ai", 15);
   if (limited) return limited;
