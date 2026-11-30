@@ -1,11 +1,14 @@
 import { execSync } from "node:child_process";
 
-function run(cmd) {
+function run(cmd, env = process.env) {
   console.log(`▶ ${cmd}`);
-  execSync(cmd, { stdio: "inherit" });
+  execSync(cmd, { stdio: "inherit", env });
 }
 
 const dbUrl = process.env.DATABASE_URL?.trim() || "";
+const directDbUrl =
+  process.env.DIRECT_URL?.trim() ||
+  (dbUrl.includes("-pooler.") ? dbUrl.replace("-pooler.", ".") : dbUrl);
 if (process.env.VERCEL && !dbUrl) {
   console.error(
     "❌ Missing DATABASE_URL environment variable on Vercel.\n" +
@@ -18,7 +21,7 @@ if (process.env.VERCEL && !dbUrl) {
 run("npx prisma generate");
 
 if (dbUrl.startsWith("postgres")) {
-  run("npx prisma db push");
+  run("npx prisma db push", { ...process.env, DATABASE_URL: directDbUrl });
   run("npx tsx prisma/seed.ts");
 }
 
