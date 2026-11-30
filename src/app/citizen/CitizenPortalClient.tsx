@@ -371,6 +371,15 @@ export default function CitizenPortalClient({ initialComplaints }: Props) {
                 </div>
               )}
 
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="bg-red-950/60 border border-red-700 text-red-200 rounded-lg px-3 py-2 text-xs font-semibold"
+                >
+                  ⚠️ {errorMsg}
+                </div>
+              )}
+
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-gray-400 mb-1">Department Category (AI Detected)</label>

@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   const limited = enforceRateLimit(req, "ai", 15);
   if (limited) return limited;
 
-  const auth = requireRole(req, ["CITIZEN", "OFFICER", "CM_COMMAND"]);
+  const auth = requireRole(req, ["CITIZEN", "OFFICER", "CM_COMMAND", "DEVELOPER"]);
   if (!auth.ok) return auth.response;
 
   const parsed = await parseJsonWithSizeLimit<{
