@@ -38,7 +38,49 @@ export async function GET() {
     let verifiedCases = 0;
     let tamperedCases = 0;
 
-    const cases = raw.map((c) => {
+    interface JudicialRawEvent {
+      id: string;
+      timestamp: Date;
+      action: string;
+      performedBy: string;
+      notes: string | null;
+      previousHash: string;
+      currentHash: string;
+    }
+
+    interface JudicialRawComplaint {
+      id: string;
+      grievanceId: string;
+      title: string;
+      description: string;
+      category: string;
+      severity: string;
+      status: string;
+      latitude: number;
+      longitude: number;
+      address: string;
+      district: string;
+      wardNo: string | null;
+      upvotesCount: number;
+      createdAt: Date;
+      slaDeadline: Date;
+      resolvedAt: Date | null;
+      officerId: string | null;
+      officer: { name: string; designation: string; resolutionScore: number } | null;
+      contractorId: string | null;
+      contractor: { companyName: string; ownerName: string; isBlacklisted: boolean } | null;
+      tenderId: string | null;
+      tender: { tenderId: string; workName: string; allocatedBudget: number; dlpExpiryDate: Date } | null;
+      isDoubleBilling: boolean;
+      beforePhotoUrl: string;
+      beforeWatermark: string;
+      afterPhotoUrl: string | null;
+      afterWatermark: string | null;
+      timelineHash: string;
+      events: JudicialRawEvent[];
+    }
+
+    const cases = (raw as JudicialRawComplaint[]).map((c: JudicialRawComplaint) => {
       const verification = verifyAuditChain(c.events, c.timelineHash);
       if (verification.verified) verifiedCases++;
       else tamperedCases++;
@@ -82,7 +124,7 @@ export async function GET() {
         serverChainVerified: verification.verified,
         verifiedBlocksCount: verification.checkedBlocks,
         chainVerificationReason: verification.reason,
-        events: c.events.map((e) => ({
+        events: c.events.map((e: JudicialRawEvent) => ({
           id: e.id,
           timestamp: e.timestamp.toISOString(),
           action: e.action,

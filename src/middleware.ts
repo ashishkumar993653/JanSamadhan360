@@ -6,6 +6,10 @@ const SECURITY_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(self), geolocation=(self), microphone=(self)",
+  "X-DNS-Prefetch-Control": "off",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "X-Permitted-Cross-Domain-Policies": "none",
+  "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
 };
 
 function applySecurityHeaders(res: NextResponse): NextResponse {
@@ -36,6 +40,31 @@ export function middleware(req: NextRequest) {
       }
     );
     return applySecurityHeaders(blocked);
+  }
+
+  // Enforce same-origin check on state-changing API routes
+  if (
+    pathname.startsWith("/api/") &&
+    ["POST", "PUT", "PATCH", "DELETE"].includes(req.method)
+  ) {
+    const origin = req.headers.get("origin");
+    const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+    if (origin && host) {
+      try {
+        if (new URL(origin).host.toLowerCase() !== host.toLowerCase()) {
+          return applySecurityHeaders(
+            NextResponse.json(
+              { error: "Cross-origin API mutation rejected." },
+              { status: 403 }
+            )
+          );
+        }
+      } catch {
+        return applySecurityHeaders(
+          NextResponse.json({ error: "Invalid Origin header." }, { status: 403 })
+        );
+      }
+    }
   }
 
   return applySecurityHeaders(NextResponse.next());

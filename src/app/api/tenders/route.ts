@@ -13,8 +13,24 @@ export async function GET() {
       orderBy: { dlpExpiryDate: "asc" },
     });
 
+    interface TenderListRow {
+      id: string;
+      tenderId: string;
+      workName: string;
+      department: string;
+      allocatedBudget: number;
+      startDate: Date;
+      completionDate: Date;
+      dlpYears: number;
+      dlpExpiryDate: Date;
+      status: string;
+      latitude: number;
+      longitude: number;
+      contractor: { companyName: string; ownerName: string; isBlacklisted: boolean };
+    }
+
     return NextResponse.json(
-      tenders.map((t) => ({
+      (tenders as TenderListRow[]).map((t: TenderListRow) => ({
         id: t.id,
         tenderId: t.tenderId,
         workName: t.workName,

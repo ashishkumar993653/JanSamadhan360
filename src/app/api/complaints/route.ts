@@ -35,7 +35,47 @@ export async function GET(req: Request) {
     });
 
     return NextResponse.json(
-      complaints.map((c) => ({
+      (complaints as Array<Record<string, unknown> & {
+        id: string;
+        grievanceId: string;
+        title: string;
+        description: string;
+        beforePhotoUrl: string;
+        afterPhotoUrl: string | null;
+        afterWatermark: string | null;
+        voiceTranscript: string | null;
+        rejectionReason: string | null;
+        timelineHash: string;
+        officerId: string | null;
+        officer: { name: string; designation: string; mobile: string; resolutionScore: number } | null;
+        tenderId: string | null;
+        tender: { tenderId: string; workName: string; allocatedBudget: number; dlpExpiryDate: Date } | null;
+        contractorId: string | null;
+        contractor: { companyName: string; ownerName: string; isBlacklisted: boolean } | null;
+        events?: Array<{
+          id: string;
+          timestamp: Date;
+          action: string;
+          performedBy: string;
+          notes: string | null;
+          previousHash: string;
+          currentHash: string;
+        }>;
+        category: string;
+        severity: string;
+        status: string;
+        latitude: number;
+        longitude: number;
+        address: string;
+        district: string;
+        wardNo: string | null;
+        upvotesCount: number;
+        createdAt: Date;
+        slaDeadline: Date;
+        resolvedAt: Date | null;
+        isDoubleBilling: boolean;
+        beforeWatermark: string;
+      }>).map((c) => ({
         id: c.id,
         grievanceId: c.grievanceId,
         title: c.title,
@@ -153,8 +193,11 @@ export async function POST(req: Request) {
       sanitizeText(body.beforeWatermark, 200) ||
       `LAT:${rawLat.toFixed(4)} LON:${rawLon.toFixed(4)} | ${now.toLocaleString("en-IN")} | ${grievanceId}`;
 
-    // 1. Geo-match against Active DLP Tenders
-    const tenders = await prisma.tender.findMany({ include: { contractor: true } });
+    // 1 & 2. Fetch active DLP tenders & department officers in parallel
+    const [tenders, officers] = await Promise.all([
+      prisma.tender.findMany({ include: { contractor: true } }),
+      prisma.officer.findMany(),
+    ]);
     let matchedTender: (typeof tenders)[0] | null = null;
 
     for (const t of tenders) {
@@ -170,12 +213,17 @@ export async function POST(req: Request) {
       }
     }
 
-    // 2. Match responsible Officer by department
-    const officers = await prisma.officer.findMany();
+    // Match responsible Officer by department
+    const typedOfficers = officers as Array<{
+      id: string;
+      name: string;
+      designation: string;
+      department: string;
+    }>;
     const matchedOfficer =
-      officers.find((o) => o.department === category) ||
-      officers.find((o) => o.department === "DISTRICT_ADMIN") ||
-      officers[0];
+      typedOfficers.find((o) => o.department === category) ||
+      typedOfficers.find((o) => o.department === "DISTRICT_ADMIN") ||
+      typedOfficers[0];
 
     // 3. Determine initial status and SLA deadline
     const slaHours = severity === "CRITICAL_HAZARD" ? 24 : severity === "HIGH" ? 72 : 120;

@@ -53,8 +53,52 @@ export default async function DeveloperPage() {
     process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16
   );
 
+  interface DevComplaintRow {
+    id: string;
+    grievanceId: string;
+    title: string;
+    description: string;
+    category: string;
+    severity: string;
+    status: string;
+    address: string;
+    wardNo: string | null;
+    district: string;
+    upvotesCount: number;
+    isDoubleBilling: boolean;
+    officerId: string | null;
+    officer: { name: string } | null;
+    contractor: { companyName: string } | null;
+    tender: { tenderId: string } | null;
+    _count: { events: number };
+    createdAt: Date;
+    slaDeadline: Date;
+  }
+  interface DevUserRow {
+    id: string;
+    name: string;
+    email: string;
+    phone: string | null;
+    role: string;
+    department: string | null;
+    ward: string | null;
+    createdAt: Date;
+  }
+  interface DevTenderRow {
+    id: string;
+    tenderId: string;
+    workName: string;
+    department: string;
+    allocatedBudget: number;
+    contractorId: string;
+    contractor: { companyName: string };
+    dlpYears: number;
+    dlpExpiryDate: Date;
+    status: string;
+  }
+
   const initialData: DeveloperOverviewData = {
-    complaints: complaints.map((c) => ({
+    complaints: (complaints as DevComplaintRow[]).map((c) => ({
       id: c.id,
       grievanceId: c.grievanceId,
       title: c.title,
@@ -75,12 +119,12 @@ export default async function DeveloperPage() {
       createdAt: c.createdAt.toISOString(),
       slaDeadline: c.slaDeadline.toISOString(),
     })),
-    users: users.map((u) => ({
+    users: (users as DevUserRow[]).map((u) => ({
       ...u,
       createdAt: u.createdAt.toISOString(),
     })),
     officers,
-    tenders: tenders.map((t) => ({
+    tenders: (tenders as DevTenderRow[]).map((t) => ({
       id: t.id,
       tenderId: t.tenderId,
       workName: t.workName,
